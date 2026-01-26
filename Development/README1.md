@@ -12,3 +12,12 @@ As an AI, I cannot directly browse the live file structure of a repository via a
  * Readme Generation: I can help write a README.md file if you provide a summary of the features and installation steps.
  * Feature Implementation: If you describe a feature you want to add (e.g., "add a handicap matching filter"), I can generate the necessary code logic.
 Please let me know how you would like to proceed!
+
+
+I am unable to directly access or view the contents of files within that GitHub repository.
+To help you with layout_main_page.html, please copy and paste the code from that file directly here.
+Once you paste it, I can help you:
+ * Analyze the structure (Header, Body, Footer layouts).
+ * Debug issues (CSS conflicts, broken tags).
+ * Suggest improvements (Responsive design, styling updates).
+ * 
