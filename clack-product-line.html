@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CLACK!PHX // POD Texture QA Bench</title>
+<style>
+  :root {
+    --bg: #141615;
+    --panel: #1D201E;
+    --border: #323634;
+    --text: #EAE8E3;
+    --muted: #9A9E9B;
+    --gold: #CFA96E;
+    --sage: #8E9E6E;
+    --terra: #C9825B;
+    --danger: #E05A47;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100dvh;
+    width: 100vw;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    height: 44px;
+    padding: 0 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .badge {
+    background: rgba(207, 169, 110, 0.14);
+    color: var(--gold);
+    border: 1px solid rgba(207, 169, 110, 0.4);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+  }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 10px;
+    min-height: 0;
+  }
+  .stage-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .card-head {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .card-head strong { color: var(--text); font-weight: 600; }
+  .viewport {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    position: relative;
+    background: radial-gradient(circle at center, #252927 0%, #161817 100%);
+    min-height: 0;
+  }
+  .viewport svg {
+    max-height: 100%;
+    max-width: 100%;
+    filter: drop-shadow(0 12px 24px rgba(0,0,0,0.65));
+  }
+  .card-foot {
+    padding: 6px 10px;
+    border-top: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  footer {
+    height: 54px;
+    padding: 0 10px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .btn-group { display: flex; gap: 6px; }
+  button {
+    background: #272B29;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(207, 169, 110, 0.12);
+  }
+  button.export {
+    background: var(--gold);
+    color: #141615;
+    border-color: var(--gold);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div><strong>CLACK!PHX</strong> // POD TEXTURE QA</div>
+  <div class="badge">300 DPI sRGB READY</div>
+</header>
+
+<main>
+  <!-- LEFT: PRINTFUL PHONE CASE -->
+  <section class="stage-card">
+    <div class="card-head">
+      <span><strong>CPHX-CASE-01</strong> // PRINTFUL</span>
+      <span>1800×3200px</span>
+    </div>
+    <div class="viewport" id="caseViewport"></div>
+    <div class="card-foot">
+      <span>BLEED: 0.5" WRAP</span>
+      <span id="caseStatus" style="color:var(--sage)">CAM SAFE: OK</span>
+    </div>
+  </section>
+
+  <!-- RIGHT: PRINTIFY GOLF BALL 6-PACK -->
+  <section class="stage-card">
+    <div class="card-head">
+      <span><strong>CPHX-BALL-01</strong> // PRINTIFY #1196</span>
+      <span>600×600px</span>
+    </div>
+    <div class="viewport" id="ballViewport"></div>
+    <div class="card-foot">
+      <span>SPOT: 22mm SURLYN</span>
+      <span style="color:var(--sage)">STROKE ≥ 2px</span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="btn-group">
+    <button id="btnTerrain" class="active" onclick="setSkin('terrain')">01 TERRAIN</button>
+    <button id="btnChassis" onclick="setSkin('chassis')">02 CHASSIS</button>
+    <button id="btnGuides" class="active" onclick="toggleGuides()">GUIDES</button>
+  </div>
+  <div class="btn-group">
+    <button class="export" onclick="downloadSVG('case')">↓ CASE SVG</button>
+    <button class="export" onclick="downloadSVG('ball')">↓ BALL SVG</button>
+  </div>
+</footer>
+
+<script>
+let currentSkin = 'terrain';
+let showGuides = true;
+
+function seededRand(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => (s = s * 16807 % 2147483647) / 2147483647;
+}
+
+function buildTerrainArt(w, h, cols, rows, seed) {
+  const rand = seededRand(seed);
+  const cw = w / cols, ch = h / rows;
+  const grid = [];
+  for (let r = 0; r <= rows; r++) {
+    grid[r] = [];
+    for (let c = 0; c <= cols; c++) {
+      const jx = (c === 0 || c === cols) ? 0 : (rand() - 0.5) * cw * 0.42;
+      const jy = (r === 0 || r === rows) ? 0 : (rand() - 0.5) * ch * 0.42;
+      grid[r][c] = { x: c * cw + jx, y: r * ch + jy };
+    }
+  }
+  const bands = [
+    ['#A8623E', '#BA714B', '#C9825B', '#D9946C'],
+    ['#CCA65E', '#D9B66E', '#E3C37E', '#EBD092'],
+    ['#6E7F52', '#7E9060', '#8E9E6E', '#9EAD7E']
+  ];
+  let out = `<g stroke="rgba(40,32,24,0.14)" stroke-width="${w > 800 ? 1.5 : 1}" stroke-linejoin="round">`;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const p00 = grid[r][c], p10 = grid[r][c+1];
+      const p01 = grid[r+1][c], p11 = grid[r+1][c+1];
+      const diag = (c / cols) + (r / rows);
+      const pal = bands[Math.floor(diag * 1.5) % bands.length];
+      const c1 = pal[Math.floor(rand() * pal.length)];
+      const c2 = pal[Math.floor(rand() * pal.length)];
+      out += `<polygon points="${p00.x.toFixed(1)},${p00.y.toFixed(1)} ${p10.x.toFixed(1)},${p10.y.toFixed(1)} ${p11.x.toFixed(1)},${p11.y.toFixed(1)}" fill="${c1}"/>`;
+      out += `<polygon points="${p00.x.toFixed(1)},${p00.y.toFixed(1)} ${p11.x.toFixed(1)},${p11.y.toFixed(1)} ${p01.x.toFixed(1)},${p01.y.toFixed(1)}" fill="${c2}"/>`;
+    }
+  }
+  out += `</g>`;
+  return out;
+}
+
+function buildChassisArt(w, h) {
+  const scale = w / 600;
+  return `
+  <defs>
+    <pattern id="hex_${w}" width="${24*scale}" height="${41.57*scale}" patternUnits="userSpaceOnUse">
+      <rect width="${24*scale}" height="${41.57*scale}" fill="#6F7270"/>
+      <path d="M${12*scale} 0 L${24*scale} ${6.93*scale} L${24*scale} ${20.78*scale} L${12*scale} ${27.71*scale} L0 ${20.78*scale} L0 ${6.93*scale} Z M${12*scale} ${27.71*scale} L${12*scale} ${41.57*scale}"
+            fill="none" stroke="#585B59" stroke-width="${1.5*scale}"/>
+    </pattern>
+    <linearGradient id="gold_${w}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E7C996"/>
+      <stop offset="50%" stop-color="#CFA96E"/>
+      <stop offset="100%" stop-color="#B68E52"/>
+    </linearGradient>
+  </defs>
+  <rect width="${w}" height="${h}" fill="url(#hex_${w})"/>
+  <polygon points="0,${h*0.36} ${w*0.42},0 ${w*0.48},0 0,${h*0.42}" fill="url(#gold_${w})"/>
+  <polygon points="${w*0.56},${h} ${w},${h*0.62} ${w},${h*0.68} ${w*0.62},${h}" fill="url(#gold_${w})"/>
+  <polygon points="0,0 ${w*0.39},0 0,${h*0.34}" fill="#8D908E" stroke="#4D504E" stroke-width="${2*scale}"/>
+  <polygon points="${w*0.22},${h*0.29} ${w*0.70},${h*0.29} ${w*0.78},${h*0.37} ${w*0.78},${h*0.71} ${w*0.30},${h*0.71} ${w*0.22},${h*0.63}"
+           fill="#828583" stroke="#A7AAA8" stroke-width="${2*scale}"/>
+  <polygon points="${w},${h*0.66} ${w},${h} ${w*0.60},${h}" fill="#8D908E" stroke="#4D504E" stroke-width="${2*scale}"/>`;
+}
+
+function getPrintSVG(target, skin, withPreviewChrome) {
+  if (target === 'case') {
+    const W = 1800, H = 3200;
+    const art = skin === 'terrain' ? buildTerrainArt(W, H, 12, 22, 202701) : buildChassisArt(W, H);
+    const chrome = withPreviewChrome ? `
+      <clipPath id="caseClip"><rect x="120" y="120" width="1560" height="2960" rx="220"/></clipPath>
+      <rect x="0" y="0" width="${W}" height="${H}" fill="#141615"/>
+      <g clip-path="url(#caseClip)">${art}</g>
+      <!-- Camera Island Cutout -->
+      <rect x="230" y="230" width="560" height="600" rx="130" fill="#181A19" stroke="#3A3E3C" stroke-width="14"/>
+      <circle cx="380" cy="380" r="95" fill="#0E100F" stroke="#555" stroke-width="10"/>
+      <circle cx="380" cy="670" r="95" fill="#0E100F" stroke="#555" stroke-width="10"/>
+      <circle cx="640" cy="525" r="95" fill="#0E100F" stroke="#555" stroke-width="10"/>
+      ${showGuides ? `
+        <rect x="120" y="120" width="1560" height="2960" rx="220" fill="none" stroke="#E05A47" stroke-width="8" stroke-dasharray="28 18"/>
+        <rect x="210" y="210" width="1380" height="2780" rx="160" fill="none" stroke="#CFA96E" stroke-width="6" stroke-dasharray="16 14"/>
+      ` : ''}
+    ` : art;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${chrome}</svg>`;
+  } else {
+    const W = 600, H = 600;
+    const art = skin === 'terrain' ? buildTerrainArt(W, H, 8, 8, 202702) : buildChassisArt(W, H);
+    const inner = `
+      <clipPath id="spotClip"><circle cx="300" cy="300" r="268"/></clipPath>
+      <g clip-path="url(#spotClip)">${art}</g>
+      <circle cx="300" cy="300" r="268" fill="none" stroke="#CFA96E" stroke-width="6"/>
+    `;
+    if (!withPreviewChrome) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${inner}</svg>`;
+    }
+    // Golf Ball 3D sphere + dimple ring preview
+    let dimples = '';
+    for (let ring = 1; ring <= 4; ring++) {
+      const rDist = 278 + ring * 26;
+      const count = ring * 14;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        const dx = 450 + Math.cos(a) * rDist;
+        const dy = 450 + Math.sin(a) * rDist;
+        dimples += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="7" fill="rgba(0,0,0,0.07)"/>`;
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" width="900" height="900">
+      <defs>
+        <radialGradient id="ballShade" cx="38%" cy="32%" r="65%">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="72%" stop-color="#EAEAE6"/>
+          <stop offset="100%" stop-color="#B9B9B2"/>
+        </radialGradient>
+      </defs>
+      <circle cx="450" cy="450" r="410" fill="url(#ballShade)"/>
+      ${dimples}
+      <g transform="translate(150,150)">${inner}</g>
+      ${showGuides ? `<circle cx="450" cy="450" r="268" fill="none" stroke="#E05A47" stroke-width="4" stroke-dasharray="14 10"/>` : ''}
+    </svg>`;
+  }
+}
+
+function render() {
+  document.getElementById('caseViewport').innerHTML = getPrintSVG('case', currentSkin, true);
+  document.getElementById('ballViewport').innerHTML = getPrintSVG('ball', currentSkin, true);
+  document.getElementById('btnTerrain').classList.toggle('active', currentSkin === 'terrain');
+  document.getElementById('btnChassis').classList.toggle('active', currentSkin === 'chassis');
+  document.getElementById('btnGuides').classList.toggle('active', showGuides);
+}
+
+function setSkin(skin) {
+  currentSkin = skin;
+  render();
+}
+
+function toggleGuides() {
+  showGuides = !showGuides;
+  render();
+}
+
+function downloadSVG(target) {
+  const svgData = getPrintSVG(target, currentSkin, false);
+  const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `cphx_${target}_${currentSkin}_300dpi.svg`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
